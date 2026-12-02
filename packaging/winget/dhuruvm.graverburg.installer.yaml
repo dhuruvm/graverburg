@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+
+PackageIdentifier: dhuruvm.graverburg
+PackageVersion: 0.1.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: graverburg.exe
+    PortableCommandAlias: graverburg
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/dhuruvm/graverburg/releases/download/v0.1.0/graverburg-x86_64-pc-windows-msvc.zip
+    InstallerSha256: REPLACE_WITH_SHA256_FROM_V0_1_0_RELEASE_ASSET
+ManifestType: installer
+ManifestVersion: 1.6.0

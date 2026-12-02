@@ -57,6 +57,28 @@ flowchart LR
 
 ## Quick Start
 
+### Single-Command Installation
+
+**Linux / macOS (shell):**
+```sh
+curl -fsSL https://raw.githubusercontent.com/dhuruvm/graverburg/main/install.sh | sh
+```
+
+**Windows (Winget — after publishing a release tag & submitting [packaging/winget](packaging/winget) to `microsoft/winget-pkgs`):**
+```powershell
+winget install dhuruvm.graverburg
+```
+
+**Windows (PowerShell one-liner — works immediately):**
+```powershell
+irm https://raw.githubusercontent.com/dhuruvm/graverburg/main/install.ps1 | iex
+```
+
+**Rust (Cargo):**
+```sh
+cargo install --git https://github.com/dhuruvm/graverburg.git graverburg-cli --locked
+```
+
 ### Prerequisites
 - **Rust `1.95+`** (Edition `2024`; tested on **Rust `1.100.1`**)
 - Optional GPU: Vulkan / DX12 / Metal compatible GPU via Burn's `wgpu` backend (or `--device flex` for pure-Rust CPU execution without a GPU)

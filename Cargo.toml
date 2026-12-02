@@ -14,7 +14,7 @@ edition = "2024"
 version = "0.1.0"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/graverburg-ai/graverburg"
+repository = "https://github.com/dhuruvm/graverburg"
 keywords = ["transformer", "llm", "deep-learning", "rust", "burn"]
 categories = ["science", "algorithms"]
 

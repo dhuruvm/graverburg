@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: dhuruvm.graverburg
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: Dhuruv M
+PublisherUrl: https://github.com/dhuruvm
+PublisherSupportUrl: https://github.com/dhuruvm/graverburg/issues
+PackageName: Graverburg
+PackageUrl: https://github.com/dhuruvm/graverburg
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/dhuruvm/graverburg/blob/main/LICENSE-MIT
+ShortDescription: Pure-Rust 3:1 Hybrid Generative Transformer CLI for training and serving.
+Tags:
+  - ai
+  - cli
+  - llm
+  - rust
+  - transformer
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
