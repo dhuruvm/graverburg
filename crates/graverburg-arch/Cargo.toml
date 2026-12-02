@@ -1,0 +1,17 @@
+[package]
+name = "graverburg-arch"
+description = "3:1 hybrid Gated DeltaNet + MLA + fine-grained MoE + MTP + SAE transformer architecture in Burn"
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+burn.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

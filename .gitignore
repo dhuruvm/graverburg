@@ -1,0 +1,21 @@
+# Rust / Cargo build outputs
+/target/
+**/*.rs.bk
+*.pdb
+
+# Generated training & demo artifacts
+/artifacts/
+*.safetensors
+*.grvpack
+*.bpk
+
+# Local environment & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE directories
+.vscode/
+.idea/

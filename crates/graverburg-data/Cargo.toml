@@ -1,0 +1,20 @@
+[package]
+name = "graverburg-data"
+description = "BLAKE3 + MinHash LSH deduplication and zero-copy mmap .grvpack dataset packing for Graverburg-1"
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+blake3.workspace = true
+memmap2.workspace = true
+rand.workspace = true
+rayon.workspace = true
+serde.workspace = true
+graverburg-tokenizer.workspace = true
