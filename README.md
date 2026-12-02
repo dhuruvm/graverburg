@@ -66,7 +66,7 @@ curl -fsSL https://raw.githubusercontent.com/dhuruvm/graverburg/main/install.sh 
 
 **Windows (Winget — after publishing a release tag & submitting [packaging/winget](packaging/winget) to `microsoft/winget-pkgs`):**
 ```powershell
-winget install dhuruvm.graverburg
+winget install ObscuroStudio.graverburg
 ```
 
 **Windows (PowerShell one-liner — works immediately):**
