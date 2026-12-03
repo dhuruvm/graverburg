@@ -108,6 +108,9 @@ graverburg pack --input data/corpus.txt --tokenizer artifacts/tokenizer.json --o
 # 3. Pre-train Graverburg-1 Nano and save SafeTensors checkpoint
 graverburg --device auto train --data artifacts/corpus.grvpack --tokenizer artifacts/tokenizer.json --out-dir artifacts/ckpt --steps 500 --batch-size 4 --seq-len 128
 
+# Reduce activation memory and increase effective batch size on constrained GPUs
+graverburg --device auto train --data artifacts/corpus.grvpack --tokenizer artifacts/tokenizer.json --out-dir artifacts/ckpt --steps 500 --batch-size 1 --gradient-accumulation-steps 4 --gradient-checkpointing --seq-len 128
+
 # 4. Run text generation locally
 graverburg --device auto generate --ckpt artifacts/ckpt --tokenizer artifacts/tokenizer.json --prompt "Explain Graverburg-1" --max-tokens 64
 

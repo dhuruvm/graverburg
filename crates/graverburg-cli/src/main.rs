@@ -68,6 +68,12 @@ enum Commands {
         steps: usize,
         #[arg(long, default_value_t = 4)]
         batch_size: usize,
+        /// Micro-batches per optimizer update.
+        #[arg(long, default_value_t = 1)]
+        gradient_accumulation_steps: usize,
+        /// Enable Burn's balanced autodiff activation checkpointing for training.
+        #[arg(long, default_value_t = false)]
+        gradient_checkpointing: bool,
         #[arg(long, default_value_t = 32)]
         seq_len: usize,
     },
@@ -170,9 +176,15 @@ async fn main() -> Result<()> {
             out_dir,
             steps,
             batch_size,
+            gradient_accumulation_steps,
+            gradient_checkpointing,
             seq_len,
         } => {
-            let train_device = base_device.autodiff();
+            let train_device = if gradient_checkpointing {
+                base_device.clone().autodiff().gradient_checkpointing()
+            } else {
+                base_device.clone().autodiff()
+            };
             let tok = BpeTokenizer::load_json(&tokenizer)?;
             let ds = MmapGrvpackDataset::open(&data)?;
             let arch_cfg = GraverburgConfig::nano(tok.vocab_size());
@@ -180,6 +192,7 @@ async fn main() -> Result<()> {
             let train_cfg = TrainConfig {
                 steps,
                 batch_size,
+                gradient_accumulation_steps,
                 seq_len,
                 ..Default::default()
             };

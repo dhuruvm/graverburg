@@ -24,7 +24,7 @@ mod tests {
 
     #[test]
     fn end_to_end_pretrain_checkpoint_and_sae() {
-        let device = Device::default().autodiff();
+        let device = Device::default().autodiff().gradient_checkpointing();
         let corpus = [
             "Graverburg-1 unifies Gated DeltaNet and Multi-Head Latent Attention in Rust.",
             "Graverburg-1 unifies Gated DeltaNet and Multi-Head Latent Attention in Rust.",
@@ -50,15 +50,22 @@ mod tests {
         let train_cfg = TrainConfig {
             steps: 6,
             batch_size: 2,
+            gradient_accumulation_steps: 2,
             seq_len: 12,
             base_lr: 5e-3,
             warmup_steps: 2,
             ..Default::default()
         };
 
+        let invalid_cfg = TrainConfig {
+            gradient_accumulation_steps: 0,
+            ..train_cfg.clone()
+        };
+        assert!(train_pretrain(model.clone(), &ds, &invalid_cfg, &device).is_err());
+
         let (trained, metrics) = train_pretrain(model, &ds, &train_cfg, &device).unwrap();
         assert!(metrics.final_loss.is_finite());
-        assert_eq!(metrics.tokens_processed, 6 * 2 * 12);
+        assert_eq!(metrics.tokens_processed, 6 * 2 * 2 * 12);
 
         save_checkpoint(&trained, &cfg, &ckpt_dir).unwrap();
         let (reloaded, reloaded_cfg) = load_checkpoint(&ckpt_dir, &device).unwrap();
