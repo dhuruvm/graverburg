@@ -1,6 +1,6 @@
 use anyhow::Result;
 use burn::prelude::*;
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 use graverburg_arch::{GraverburgConfig, GraverburgModel};
 use graverburg_data::{DedupPipeline, GrvpackWriter, MmapGrvpackDataset};
 use graverburg_serve::{GenerationParams, GraverburgEngine, ServerState, build_router};
@@ -27,6 +27,12 @@ struct Cli {
 
     #[command(subcommand)]
     command: Commands,
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+enum ModelPreset {
+    Nano,
+    HalfBillion,
 }
 
 #[derive(Subcommand)]
@@ -56,7 +62,7 @@ enum Commands {
         #[arg(long, default_value = "artifacts/corpus.grvpack")]
         out: PathBuf,
     },
-    /// Pre-train Graverburg-1 Nano on a .grvpack shard and save SafeTensors checkpoint
+    /// Pre-train a Graverburg model preset on a .grvpack shard and save a SafeTensors checkpoint
     Train {
         #[arg(long)]
         data: PathBuf,
@@ -68,6 +74,9 @@ enum Commands {
         steps: usize,
         #[arg(long, default_value_t = 4)]
         batch_size: usize,
+        /// Architecture preset; half-billion is a ~515M-parameter research configuration.
+        #[arg(long, value_enum, default_value_t = ModelPreset::Nano)]
+        model_preset: ModelPreset,
         /// Micro-batches per optimizer update.
         #[arg(long, default_value_t = 1)]
         gradient_accumulation_steps: usize,
@@ -176,6 +185,7 @@ async fn main() -> Result<()> {
             out_dir,
             steps,
             batch_size,
+            model_preset,
             gradient_accumulation_steps,
             gradient_checkpointing,
             seq_len,
@@ -187,7 +197,14 @@ async fn main() -> Result<()> {
             };
             let tok = BpeTokenizer::load_json(&tokenizer)?;
             let ds = MmapGrvpackDataset::open(&data)?;
-            let arch_cfg = GraverburgConfig::nano(tok.vocab_size());
+            let arch_cfg = match model_preset {
+                ModelPreset::Nano => GraverburgConfig::nano(tok.vocab_size()),
+                ModelPreset::HalfBillion => GraverburgConfig::half_billion(tok.vocab_size()),
+            };
+            println!(
+                "Training model preset {model_preset:?} (~{} parameters)",
+                arch_cfg.estimated_parameter_count()
+            );
             let model = GraverburgModel::new(&arch_cfg, &train_device);
             let train_cfg = TrainConfig {
                 steps,

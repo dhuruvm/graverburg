@@ -111,6 +111,9 @@ graverburg --device auto train --data artifacts/corpus.grvpack --tokenizer artif
 # Reduce activation memory and increase effective batch size on constrained GPUs
 graverburg --device auto train --data artifacts/corpus.grvpack --tokenizer artifacts/tokenizer.json --out-dir artifacts/ckpt --steps 500 --batch-size 1 --gradient-accumulation-steps 4 --gradient-checkpointing --seq-len 128
 
+# Select the ~515M-parameter research preset (vocab-size 16,384); not frontier quality by itself
+graverburg --device wgpu train --data artifacts/corpus.grvpack --tokenizer artifacts/tokenizer.json --out-dir artifacts/ckpt-500m --model-preset half-billion --steps 40 --batch-size 1 --gradient-accumulation-steps 4 --gradient-checkpointing --seq-len 128
+
 # 4. Run text generation locally
 graverburg --device auto generate --ckpt artifacts/ckpt --tokenizer artifacts/tokenizer.json --prompt "Explain Graverburg-1" --max-tokens 64
 

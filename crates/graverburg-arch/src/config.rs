@@ -64,6 +64,52 @@ impl GraverburgConfig {
         .with_mtp_depth(1)
     }
 
+    /// Approximately 515M parameters with a 16,384-token vocabulary.
+    /// This preset is intended for constrained single-GPU experiments, not frontier-scale training.
+    pub fn half_billion(vocab_size: usize) -> Self {
+        Self::new(
+            vocab_size, 1024, // d_model
+            8,    // n_layers
+            16,   // n_heads
+            64,   // d_head
+            256,  // d_kv_latent
+            32,   // d_rope
+            1,    // n_shared_experts
+            6,    // n_routed_experts
+            2,    // top_k_experts
+            2560, // d_expert
+            1024, // max_seq_len
+        )
+        .with_base_seq_len(512)
+        .with_mtp_depth(1)
+    }
+
+    /// Estimates trainable model parameters from the current module layout.
+    pub fn estimated_parameter_count(&self) -> usize {
+        let d = self.d_model;
+        let inner = self.n_heads * self.d_head;
+        let mut count = 2 * self.vocab_size * d + d;
+
+        for layer_idx in 0..self.n_layers {
+            count += 2 * d;
+            if self.is_mla_layer(layer_idx) {
+                count += 2 * d * inner
+                    + d * self.n_heads * self.d_rope
+                    + d * self.d_kv_latent
+                    + d * self.d_rope
+                    + 2 * self.d_kv_latent * inner
+                    + self.d_kv_latent;
+            } else {
+                count += 5 * d * inner + 2 * (d * self.n_heads + self.n_heads) + self.d_head;
+            }
+
+            count += (self.n_shared_experts + self.n_routed_experts) * 3 * d * self.d_expert;
+            count += d * self.n_routed_experts;
+        }
+
+        count + self.mtp_depth * (2 * d + 2 * d * d)
+    }
+
     /// Tiny deterministic test preset for rapid unit tests.
     pub fn micro_test(vocab_size: usize) -> Self {
         Self::new(vocab_size, 64, 4, 2, 16, 16, 16, 1, 4, 2, 48, 128).with_mtp_depth(1)
@@ -88,5 +134,20 @@ impl GraverburgConfig {
     pub fn is_mla_layer(&self, layer_idx: usize) -> bool {
         let period = self.hybrid_period.max(1);
         (layer_idx % period) == (period - 1)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::GraverburgConfig;
+
+    #[test]
+    fn half_billion_preset_is_near_target_parameter_count() {
+        let cfg = GraverburgConfig::half_billion(16_384);
+        let params = cfg.estimated_parameter_count();
+        assert!(
+            (500_000_000..530_000_000).contains(&params),
+            "expected approximately 500M parameters, got {params}"
+        );
     }
 }
